@@ -3,7 +3,7 @@
 **Köksal Berkay Denktaş** · [ORCID 0009-0008-9261-1007](https://orcid.org/0009-0008-9261-1007) · [Zenodo DOI 10.5281/zenodo.25372869](https://doi.org/10.5281/zenodo.25372869) · [GitHub](https://github.com/KoksalBerkay/receiver-interference)
 
 The paper gives a deterministic polynomial-bit-time $O(\log n)$ approximation
-(explicitly $62 \lceil \log_2 n \rceil \operatorname{OPT}$) for a reciprocally
+(explicitly $62 \lceil \log_2 n \rceil \mathrm{OPT}$) for a reciprocally
 connected network with minimum **maximum receiver interference**, allowing
 asymmetric thresholds without a triangle inequality. A bidirectional connection
 requires both sites to reach one another. The logarithmic guarantee is a factor
