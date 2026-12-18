@@ -1,0 +1,16 @@
+.lake/
+.DS_Store
+AGENTS.md
+LITERATURE.md
+RESEARCH.md
+REVIEW.md
+SOURCES.md
+__pycache__/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz

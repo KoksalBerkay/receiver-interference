@@ -1,0 +1,445 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb,mathtools,microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{example}{Example}
+\numberwithin{equation}{section}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\Ex}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+
+\title[Minimum maximum receiver interference]{A logarithmic approximation for\\ minimum maximum receiver interference}
+\author{K\"oksal Berkay Denkta\c{s}}
+\thanks{ORCID: \href{https://orcid.org/0009-0008-9261-1007}{0009-0008-9261-1007}.}
+\date{18 December 2026}
+\subjclass[2020]{68W25, 68M10}
+\keywords{Receiver interference, approximation algorithms, connectivity, conditional expectation}
+\hypersetup{pdftitle={A logarithmic approximation for minimum maximum receiver interference},
+  pdfauthor={K\"oksal Berkay Denkta\c{s}},
+  pdfsubject={Deterministic approximation algorithms for reciprocal connectivity}}
+
+\begin{document}
+\begin{abstract}
+I give a deterministic $O(\log n)$ approximation for minimum maximum
+receiver interference under simple reciprocal connectivity. The algorithm
+runs in polynomial bit time and allows asymmetric thresholds without a
+triangle inequality. It contracts components using bounded stars chosen
+by linear programming, systematic rounding and conditional expectation.
+This matches the logarithmic order of the conditional lower bound of
+Bil\`o and Proietti, who explicitly asked for an approximation algorithm
+in 2008. The guarantee extends to all-point receiver load in
+fixed-dimensional Euclidean space.
+\end{abstract}
+\maketitle
+
+\section{Problem and result}
+
+If one radio covers another site, it contributes to interference there, even
+if the second radio cannot transmit back. A usable link needs both directions.
+The goal is to select powers that make these links connect all sites while
+minimizing the worst receiver load.
+
+Let $V$ be the set of sites, $n=|V|$, and let $c(u,v)$ be the minimum
+power for $u$ to cover $v$, for each ordered pair of distinct sites.
+The input values are nonnegative rationals or the symbol $+\infty$
+for a forbidden transmission. A power assignment $r:V\to\mathbb Q_{\ge0}$
+gives a communication graph with edge $uv$ exactly when
+$c(u,v)\le r(u)$ and $c(v,u)\le r(v)$. The receiver load at $s$ is
+\[
+  I_r(s)=\bigl|\{u\in V\setminus\{s\}: c(u,s)\le r(u)\}\bigr|.
+\]
+Write $\OPT$ for the least possible $\max_{s\in V} I_r(s)$ among connected
+assignments.
+
+\begin{theorem}\label{thm:site}
+For a feasible instance with $n\ge2$, a deterministic algorithm, polynomial
+in the bit length of the input, returns a connected power assignment of
+maximum receiver load at most
+\[
+  62\,\lceil\log_2 n\rceil\,\OPT .
+\]
+It also detects infeasibility. For one site, power zero has receiver load zero.
+\end{theorem}
+
+The graph of pairs with two finite thresholds is connected if and only
+if a feasible assignment exists. Rounding each power down to the
+largest available threshold not exceeding it (including $0$) preserves
+links and does not increase load, so a minimum is attained.
+
+Bil\`o and Proietti studied this problem at ALGOSENSORS in 2006
+\cite[Section~4.4 and conclusions]{BP06}. Their journal version
+\cite[Section~9]{BP08} explicitly asks for approximation algorithms for
+the simple-connectivity case. Its Theorem~8.1 rules out a
+$(1/2-\epsilon)\ln n$-approximation even for metric thresholds, for any
+fixed $0<\epsilon<1/2$, unless
+$\mathsf{NP}\subseteq\mathsf{DTIME}(n^{O(\log\log n)})$.
+Thus Theorem~\ref{thm:site} matches the order of the conditional lower
+bound in the general model; it does not claim a sharp constant or
+a lower bound of this order for Euclidean inputs.
+
+The distinction between absolute load and approximation ratio is important.
+Halld\'orsson and Tokuyama \cite{HT08} give absolute bounds for Euclidean
+networks. Worst-case layouts can force $\Omega(\sqrt n)$ load, even at sites
+on a line \cite{DM17}. Aslanyan \cite{Aslanyan10} gives a geometric
+algorithm with load bounded by $O((\OPT\log n)^2)$, and
+Durocher and Mehrpour \cite[Section~2]{DM17} report a planar linear-programming
+bound of $O(\OPT^2\log n)$ due to Holec. These bounds depend on $\OPT$
+more than linearly. Recent integer-programming and heuristic approaches,
+such as \cite{Moraes24}, address related objectives that include power
+and fault tolerance. Logarithmic guarantees for \emph{total}
+interference do not in general control the maximum receiver load.
+
+I use stars rather than individual links. A hub creates several reciprocal
+links with one power choice, so recording each link separately would
+overcount the hub. On the other hand, the leaves all reach that hub.
+This bounds the size of a star extracted from an optimum and makes
+it possible to choose bounded stars from their marginals without
+enumerating all stars.
+
+\section{The star relaxation}\label{sec:lp}
+
+I first allow a finite set $S$ of receivers with $q=|S|\ge1$, so that
+the same argument can be used for Euclidean points in Section~\ref{sec:balls}.
+For each $u$ and each candidate power $a$, let $A_u(a)\subseteq S$ be
+the receivers reached by $u$. These sets are supplied explicitly,
+are nested with increasing power, and include a monitor for each site
+in the following sense: for every hub $h$ there is $s_h\in S$ such that
+\[
+   s_h\in A_v(c(v,h))
+   \quad\text{for every }v\ne h\text{ with }c(v,h)<+\infty .
+\]
+For site receivers take $S=V$ and
+$A_u(a)=\{s\ne u:c(u,s)\le a\}$. Define $\OPT_S$ using
+$I_r(s)=|\{u:s\in A_u(r(u))\}|$ and powers in the candidate sets
+$\mathcal R_u=\{0\}\cup\{c(u,v):v\ne u,\ c(u,v)<+\infty\}$.
+For $n\ge2$ and a feasible instance, $1\le\OPT_S\le n$.
+
+At any stage let $\mathcal P$ be the partition into components of the
+already chosen links. Write $C(h)$ for the component of $h$ and put
+$m=|\mathcal P|>1$. Fix an integer trial budget $k\ge1$.
+A star with hub $h$ at power $a\in\mathcal R_h$ may use a leaf $v$ only
+if $C(v)\ne C(h)$, $c(h,v)\le a$ and $c(v,h)<+\infty$.
+The leaf uses power $c(v,h)$. A nonempty star is allowed at most $k$
+leaves, with at most one in each foreign component.
+
+Use a variable $x_{ha}$ for the probability of choosing a star of
+type $(h,a)$, and a variable $y_{hav}$ for the joint probability of this
+type and a particular eligible leaf. Sums over absent variables below
+mean zero. Nonnegativity and the local constraints are
+\begin{align}
+  &\sum_a x_{ha}\le1 &&(h\in V), \label{eq:onehub}\\
+  &\sum_{v\in C}y_{hav}\le x_{ha} &&(h,a,\ C\ne C(h)), \label{eq:onechild}\\
+  &x_{ha}\le\sum_v y_{hav}\le kx_{ha} &&(h,a). \label{eq:numchild}
+\end{align}
+For every component and every receiver, respectively, require
+\begin{align}
+ &\sum_{h\in C,a}x_{ha}
+   +\sum_{h\notin C,a,\ v\in C}y_{hav}\ \ge1
+   &&(C\in\mathcal P), \label{eq:touch}\\
+ &\sum_{h,a}x_{ha}\,\ind_{\{s\in A_h(a)\}}
+   +\sum_{h,a,v}y_{hav}\,\ind_{\{s\in A_v(c(v,h))\}}\ \le 2k
+   &&(s\in S). \label{eq:expectedcharge}
+\end{align}
+These are charges to hub and leaf appearances, not distinct transmitters.
+A transmitter can be charged more than once if it is used in several stars.
+
+\begin{lemma}\label{lem:lp}
+If $k\ge\OPT_S$, the system \eqref{eq:onehub}--\eqref{eq:expectedcharge}
+has a zero-one feasible point for every current partition.
+\end{lemma}
+\begin{proof}
+Contract the parts of $\mathcal P$ in a connected assignment of
+load at most $k$. Take a rooted spanning tree of the contracted graph and
+choose one reciprocal link of the assignment for each tree edge.
+Orient the tree towards its root. Each nonroot component has a single
+outgoing edge; its endpoint in that component is a leaf. Group incoming
+edges by their endpoint $h$ in the parent component, making one star
+per such $h$. Set its hub power to the largest $c(h,v)$ of its leaves
+and each leaf power to $c(v,h)$.
+
+A star has at most one leaf from each component. All its leaves
+reach $s_h$ at their chosen powers, and these powers do not exceed the
+corresponding powers in the assignment. Hence there are at most $k$
+leaves per star. The root is touched as a hub of an incoming edge since
+$m>1$, and every other component is touched at least as a leaf. Each
+vertex appears at most once as a hub and at most once as a leaf.
+Every receiver's additive charge from these appearances is at most
+twice its load in the assignment. The indicator variables of these stars
+satisfy all the constraints.
+\end{proof}
+
+\section{Rounding a phase}\label{sec:round}
+
+First take any rational feasible point of the linear program.
+The distributions at different hubs can be specified independently.
+For type $(h,a)$ with $x_{ha}>0$, condition on that type. Lay out
+consecutive half-open intervals of lengths $y_{hav}/x_{ha}$ on a single
+line segment $[0,L)$, putting leaves from the same component together.
+Then $1\le L\le k$, and every component occupies a block of length
+at most $1$. Choose a uniform offset $t\in[0,1)$, including a leaf
+if some $t+j$ with $j\in\mathbb Z$ is in its interval.
+
+A block of length at most $1$ contains at most one such point. There is
+at least one point on the full segment and at most $\lceil L\rceil\le k$.
+Each individual leaf is included with probability exactly its interval
+length, by reducing its interval modulo $1$. The fractional parts of the
+interval endpoints split $[0,1)$ into at most one more cell than there
+are intervals. Away from the endpoints an outcome is constant on each
+cell. Its rational probability is the cell length, so the distribution is
+computed from this list, not by simulating a random offset or enumerating
+a common denominator. Combine these conditional distributions with the
+probabilities $x_{ha}$; the remaining probability $1-\sum_a x_{ha}$
+is assigned to no star.
+
+\begin{example}
+One component supplies $[0,0.3)$ and $[0.3,0.8)$.
+Another supplies $[0.8,1.5)$. The offsets in $[0.3,0.5)$ choose the second
+and third leaves, while the offsets in $[0.5,0.8)$ choose only the second. Across all offsets the three
+inclusion probabilities are $0.3$, $0.5$, and $0.7$.
+\end{example}
+
+For each component $C$ and hub $h$, let $p_{hC}$ be the probability that
+the hub's chosen star touches $C$. A nonempty star touches its own
+component. In a foreign component it touches at most one leaf. Thus
+\eqref{eq:touch} gives $\sum_h p_{hC}\ge1$.
+Let $U$ be the number of untouched components. Independence across hubs
+and the following elementary product bound give $\Ex U\le m/2$:
+\begin{equation}\label{eq:untouched}
+ \Pr(C\text{ untouched})
+  =\prod_h(1-p_{hC})
+  \ \le\ \frac{1}{\prod_h(1+p_{hC})}
+  \ \le\ \frac{1}{1+\sum_h p_{hC}}
+  \ \le\ \frac12.
+\end{equation}
+The first inequality uses $(1-p)(1+p)\le1$; the second follows
+by expanding the product of nonnegative terms.
+
+For each receiver $s$, maintain a positive rational weight $W_s$,
+initially $1$. Write $K=k+1$. A star from $h$ charges
+$\ell_{hs}$ for the number of its transmitters that cover $s$, with
+$\ell_{hs}=0$ in the no-star outcome. In particular
+$0\le\ell_{hs}\le K$. After this phase set
+\begin{equation}\label{eq:weight}
+    W'_s=W_s\prod_h(1+\ell_{hs}/K).
+\end{equation}
+By independence and \eqref{eq:expectedcharge},
+\[
+  \Ex W'_s=W_s\prod_h(1+\Ex\ell_{hs}/K)
+           \le W_s\exp(2k/K)\le 8W_s .
+\]
+The only numerical bound here is $e^2<8$. For instance,
+$\sum_{j=0}^4 2^j/j!=7$, and the remaining sum is at most
+$(4/15)/(1-1/3)=2/5$. The algorithm does not evaluate exponential functions.
+
+\begin{lemma}\label{lem:phase}
+From any rational feasible point one can choose the stars
+deterministically in polynomial bit time so that
+\[
+  m'\le \frac78 m,\qquad
+  \sum_{s\in S}W'_s\le24\sum_{s\in S}W_s ,
+\]
+where $m'$ is the number of components after adding the chosen links.
+\end{lemma}
+\begin{proof}
+Use conditional expectation with potential
+\begin{equation}\label{eq:potential}
+    \frac{U}{m}+\frac{\sum_{s\in S}W'_s}{32\sum_{s\in S}W_s}.
+\end{equation}
+Its expectation is at most $1/2+8/32=3/4$. Fix the hubs in order,
+each time choosing a positive-probability outcome for which the
+conditional expectation does not increase. Such an outcome exists by
+averaging. After fixing a prefix, the untouched probabilities are
+zero for components already touched and otherwise use the product
+over the remaining hubs in \eqref{eq:untouched}. The expected weights
+use the already fixed factors and the remaining mean factors from
+\eqref{eq:weight}. These expressions are exact rational products and
+sums on polynomial lists. Thus choices can be made without randomness.
+
+Both terms in \eqref{eq:potential} are nonnegative. At the end,
+$U\le 3m/4$ and the weight sum has grown by a factor at most $24$.
+In the graph contracted by the old partition, every touched component
+is incident with a link to a different component, so every new block
+of touched components contains at least two old components. Hence
+$m'\le U+(m-U)/2\le7m/8$.
+\end{proof}
+
+\section{The global guarantee and bit time}\label{sec:global}
+
+\begin{theorem}[Finite receiver set]\label{thm:finite}
+On a feasible instance of the finite receiver model of
+Section~\ref{sec:lp}, with $n\ge2$, the algorithm returns a connected
+assignment with maximum load at most
+\[
+ (\OPT_S+1)\bigl(\lceil\log_2 q\rceil+
+                    30\lceil\log_2 n\rceil\bigr).
+\]
+Its running time is polynomial in the explicit binary input length.
+\end{theorem}
+
+\begin{proof}
+Start at the singleton partition and with weights $1$. For a trial
+budget $k$, solve the linear program and take the phase in
+Lemma~\ref{lem:phase}, until one component remains or an LP is infeasible.
+In the latter case restart with the next budget. Lemma~\ref{lem:lp}
+guarantees success by $k=\OPT_S$ when trying $k=1,\ldots,n$.
+Use the first successful trial.
+
+Write $L_n=\lceil\log_2 n\rceil$. A successful trial uses at most
+$6L_n$ phases: as long as it continues, each phase multiplies $m$
+by at most $7/8$, and $2\cdot 7^6<8^6$.
+If $T$ phases are used, then $\sum_s W_s\le q24^T$.
+Let $D_s$ be the accumulated additive charge at $s$. For each
+factor in \eqref{eq:weight}, integrality and $0\le\ell\le K$ give
+\begin{equation}\label{eq:amgm}
+     (1+\ell/K)^K\ge 2^\ell .
+\end{equation}
+This is the arithmetic-geometric mean inequality for $\ell$ entries
+equal to $2$ and $K-\ell$ entries equal to $1$. Consequently
+$2^{D_s}\le W_s^K\le(q24^T)^K$, and
+$D_s\le K(\lceil\log_2 q\rceil+30 L_n)$ since $T\le 6L_n$ and $24<2^5$.
+
+Give each transmitter its largest assigned power over the selected stars.
+This retains every selected link. Every vertex is in a selected star
+when $n>1$, because the graph of selected links is connected. If a
+transmitter covers $s$ at its final power, it contributed to an occurrence
+of $D_s$ in a star where it got that power. Thus the actual load is at most
+$D_s$. Since the first successful $k$ is no larger than $\OPT_S$,
+this proves the bound.
+
+For bit time, there are $O(n^3)$ variables and $O(n^3+q)$ constraints
+in each LP, all with small integer coefficients. The threshold
+comparisons and the cover sets determine the coefficients. Exact
+rational LP feasibility with a polynomial-bit feasible point can be
+solved in polynomial time \cite{Khachiyan79}. For every hub and type,
+there are $O(n)$ rational interval endpoints and outcomes. Their lengths
+and probabilities have polynomial bit size: cumulative sums and the
+division by $x_{ha}$ introduce only polynomially many input denominators.
+Conditional expectation can be computed afresh from the fixed choices and
+the remaining distributions using products of at most $n$ factors per
+receiver. The weights themselves multiply at most $n$ factors per phase,
+each of the form $(K+\ell)/K$. They therefore have polynomial bit
+length throughout. Summing over the explicit receiver list preserves
+polynomial bit length. There are at most $n$ trials with $O(\log n)$
+phases each, including trials that fail.
+\end{proof}
+
+Theorem~\ref{thm:site} follows with $q=n$: in a feasible instance with
+at least two sites, $\OPT\ge1$ and
+$31(\OPT+1)\lceil\log_2 n\rceil\le62\OPT\lceil\log_2 n\rceil$.
+
+\section{Receivers at all points of Euclidean space}\label{sec:balls}
+
+Let $p_1,\ldots,p_n\in\mathbb Q^d$, with $d\ge1$ fixed. The receiver
+load at $z\in\mathbb R^d$ is the number of closed transmission balls
+containing $z$, including a ball at its own center. A link is still
+reciprocal. Let $\OPT_{\mathrm{space}}$ minimize the maximum of
+this load over all of $\mathbb R^d$. It need not agree with the
+site-receiver optimum. The available squared radii can be restricted to
+$0$ and the squared distances to other sites; rounding down preserves
+connectivity and never adds coverage. This gives a family of at most
+$M=n^2$ candidate balls.
+
+\begin{lemma}\label{lem:witness}
+From an indexed family of $M$ closed balls with rational centers and rational
+squared radii in fixed dimension $d$, one can compute a set
+of $O_d(M^d)$ points in polynomial bit time such that the maximum depth
+of \emph{every} subfamily agrees with its maximum depth on the set.
+\end{lemma}
+\begin{proof}
+For any $z$ in at least one ball, intersect all the balls containing $z$
+and maximize the first coordinate in this nonempty compact intersection.
+The maximizer $y$ is unique. If a radius-zero ball occurs this is
+immediate. Otherwise the midpoint of two distinct maximizers would
+be strictly interior to every ball and could be moved a short distance
+in the positive first-coordinate direction.
+
+Apply Helly's theorem \cite{Helly23} to these balls together with
+the open half-space $x_1>y_1$. Here $y_1$ is the first coordinate of
+$y$. A subfamily with empty intersection must include the half-space,
+since all the balls contain $y$. Thus at most $d$ of the balls
+already have $y$ as their rightmost point. It suffices to produce a
+polynomial list containing the rightmost points that arise in this way.
+
+Include the centers and enumerate subsets of at most $d$ balls.
+For a subset, consider the simultaneous boundary equations. After
+subtracting the squared-distance equality for the first ball from the
+others, the common boundary is a sphere in a rational affine space $A$,
+possibly empty or degenerate. Compute the projection $a$ of the first
+center onto $A$, and let $\gamma$ be that ball's squared radius minus
+the squared distance from its center to $A$. If $A$ is empty or
+$\gamma<0$, skip the subset. If $\gamma=0$, include $a$.
+For $\gamma>0$ and $\dim A=1$, include both points on the sphere; for
+$\dim A=0$ there is no point. If $\dim A\ge2$ and the projection
+$v$ of the first-coordinate direction onto the direction space of
+$A$ is nonzero, include
+\begin{equation}\label{eq:radical}
+  a+\sqrt{\gamma/\lVert v\rVert^2}\,v .
+\end{equation}
+
+To see that the list includes $y$, within the selected at most $d$ balls
+take those whose boundary contains $y$. At least one is active, and
+all other balls in the selection are strict near $y$. So $y$ is a local
+maximizer of the first coordinate on the common boundary of the active
+balls. In the nondegenerate sphere case with $\dim A\ge2$, a zero
+projected direction would give infinitely many nearby feasible maximizers,
+contrary to uniqueness. Otherwise the only local maximizer on the
+sphere is \eqref{eq:radical}. The zero-radius and two-point cases are
+already included. Thus every set of balls containing a point $z$ is
+contained in the set of balls at some listed point $y$. This proves the
+depth equality simultaneously for every subfamily.
+
+There are at most $M+2\sum_{j=1}^d\binom{M}{j}$ listed points.
+All affine solves and projections are rational, and each point has
+the form $a+\sqrt{D}\,b$ for rational $a,b,D$, $D\ge0$. This includes
+both points for $\dim A=1$. Membership in a candidate ball reduces
+to a comparison of the sign of a rational plus a rational multiple
+of $\sqrt D$. It is decided exactly by checking signs and, if needed,
+squaring nonnegative quantities. For fixed $d$ all such computations
+have polynomial bit length.
+\end{proof}
+
+\begin{corollary}\label{cor:space}
+For every fixed $d\ge1$ there is a deterministic polynomial-time
+$O_d(\log n)$-approximation for minimum maximum receiver load over all
+points of $\mathbb R^d$ under reciprocal connectivity.
+\end{corollary}
+\begin{proof}
+Use the points from Lemma~\ref{lem:witness} as the receiver set and
+include every site as well. Choose squared distances for transmission
+thresholds and use candidate-ball memberships for the sets $A_u(a)$.
+The hub's site is a monitor because every leaf ball covers it.
+Lemma~\ref{lem:witness} preserves the objective exactly for each
+assignment of candidate radii. Now apply Theorem~\ref{thm:finite}
+with $q=O_d(n^{2d})$; the one-site case is immediate.
+\end{proof}
+
+\section*{Scope of the computational companion}
+
+The Lean companion checks finite inequalities behind the phase construction:
+independent products, a conditional-mean selection step, the contraction
+and weight recurrences, an interval spacing lemma, and the conversion from
+multiplicative weights to cumulative charges. Its README gives
+the exact theorem statements and axiom audit. The exact-rational tests
+exercise the rounding formulas on finite cases. The companion is not an
+end-to-end formalization of the algorithm; in particular, it does not
+certify the LP solver, the full bit-complexity analysis, or the Euclidean
+reduction. The algorithm concerns reciprocal connectivity
+with a threshold coverage objective, not fault-tolerant connectivity,
+signal-to-interference-and-noise scheduling, or measured radio performance.
+
+\section*{AI Usage Declaration}
+I used GPT 6.3 Astra to investigate the literature, develop and check the
+mathematical argument, prepare the Lean and computational companion, and
+draft this manuscript. Gemini 4 Neon reviewed the manuscript and edited
+the exposition. The formal scope is stated separately above.
+
+\bibliographystyle{amsplain}
+{\raggedright\bibliography{references}}
+
+\end{document}

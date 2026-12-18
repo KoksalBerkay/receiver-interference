@@ -1,0 +1,12 @@
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'ReceiverInterference.receiverExpectationFactor' depends on axioms: [propext, Quot.sound]
+'ReceiverInterference.untouchedAtMostHalf' depends on axioms: [propext, Quot.sound]
+'ReceiverInterference.expectIndependent' depends on axioms: [propext]
+'ReceiverInterference.selectPositiveOutcome' depends on axioms: [propext, Quot.sound]
+'ReceiverInterference.phaseStepFromFiniteCertificate' depends on axioms: [propext, Quot.sound]
+'ReceiverInterference.systematicMarginal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ReceiverInterference.systematicPeriodBound' depends on axioms: [propext, Quot.sound]
+'ReceiverInterference.cumulativeCharge' depends on axioms: [propext, Quot.sound]
+'ReceiverInterference.finiteRoundingEndgame' depends on axioms: [propext, Quot.sound]
+'ReceiverInterference.unionLoadAccounting' depends on axioms: [propext, Quot.sound]
+10 transitive audit entries checked; only standard axioms.
